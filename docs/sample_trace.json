@@ -1,0 +1,130 @@
+{
+  "answer": {
+    "question": "What is the daily meal limit when travelling?",
+    "user_role": "employee",
+    "answer": "Expense: Meals; Limit: $75 per day; Approval needed: None [1].",
+    "citations": [
+      {
+        "ref": 1,
+        "doc_id": "hr_travel_policy",
+        "title": "Travel and Expense Policy",
+        "chunk_id": "hr_travel_policy:5",
+        "excerpt": "| Expense | Limit | Approval needed |\n|---|---|---|\n| Meals | $75 per day | None |\n| Hotel (standard city) | $250 per night | None |\n| Hotel (high-cost city) | $350 per night | None |\n| Business class flight | 6+ hour flights only | Vice President |\n| Ground transport | Actual cost | Receipts requir..."
+      }
+    ],
+    "grounded": true,
+    "trace_id": "tr_d4b3f62556"
+  },
+  "trace": {
+    "trace_id": "tr_d4b3f62556",
+    "timestamp": "2026-12-13T19:24:23.252420+00:00",
+    "question": "What is the daily meal limit when travelling?",
+    "user_role": "employee",
+    "access_filters": {
+      "vector_where": {
+        "role_employee": true
+      },
+      "keyword_scope": "BM25 index built only from chunks with role_employee=True",
+      "known_role": true
+    },
+    "retrieval": {
+      "mode": "hybrid",
+      "k": 5,
+      "chunks": [
+        {
+          "chunk_id": "hr_travel_policy:4",
+          "doc_id": "hr_travel_policy",
+          "heading_path": "Travel and Expense Policy > Meals",
+          "semantic_score": 0.9623,
+          "keyword_score": 15.316,
+          "semantic_rank": 1,
+          "keyword_rank": 1,
+          "fused_score": 0.03279
+        },
+        {
+          "chunk_id": "hr_travel_policy:5",
+          "doc_id": "hr_travel_policy",
+          "heading_path": "Travel and Expense Policy > Allowance Summary",
+          "semantic_score": 0.3991,
+          "keyword_score": 5.8569,
+          "semantic_rank": 2,
+          "keyword_rank": 2,
+          "fused_score": 0.03226
+        },
+        {
+          "chunk_id": "fin_corporate_card:1",
+          "doc_id": "fin_corporate_card",
+          "heading_path": "Corporate Card Policy > Limits",
+          "semantic_score": 0.3101,
+          "keyword_score": 5.0724,
+          "semantic_rank": 3,
+          "keyword_rank": 3,
+          "fused_score": 0.03175
+        },
+        {
+          "chunk_id": "hr_travel_policy:0",
+          "doc_id": "hr_travel_policy",
+          "heading_path": "Travel and Expense Policy > Purpose",
+          "semantic_score": 0.2752,
+          "keyword_score": 3.2155,
+          "semantic_rank": 6,
+          "keyword_rank": 4,
+          "fused_score": 0.03078
+        },
+        {
+          "chunk_id": "hr_travel_policy:6",
+          "doc_id": "hr_travel_policy",
+          "heading_path": "Travel and Expense Policy > Receipts and Claims",
+          "semantic_score": 0.3002,
+          "keyword_score": 2.3477,
+          "semantic_rank": 4,
+          "keyword_rank": 8,
+          "fused_score": 0.03033
+        }
+      ]
+    },
+    "evidence_gate": {
+      "score": 0.922,
+      "ref": 2,
+      "chunk_id": "hr_travel_policy:5",
+      "missing_identifiers": [],
+      "wants_number": true,
+      "best_unit": "Expense: Meals; Limit: $75 per day; Approval needed: None.",
+      "threshold": 0.5,
+      "passed": true
+    },
+    "generator": {
+      "backend": "extractive",
+      "model": "extractive-v1"
+    },
+    "prompt": [
+      {
+        "role": "system",
+        "content": "You answer questions about Helix Data Corp using ONLY the numbered passages provided.\nRules:\n- Every sentence in your answer must end with a citation like [1] or [2] naming the passage that supports it.\n- Use only facts stated in the passages. Do not use outside knowledge, and do not guess.\n- If the passages do not contain the answer, reply with exactly: I don't have enough information to answer that.\n- Do not mention passages, documents or topics that are not needed for the answer.\n- Keep the answer to one to three sentences."
+      },
+      {
+        "role": "user",
+        "content": "Passages:\n[1] doc_id=hr_travel_policy | Travel and Expense Policy > Meals\nEmployees can claim up to $75 per day for meals while travelling. Alcohol is not reimbursable. Client meals are covered under the Client Entertainment section and are not counted against the daily meal limit.\n\n[2] doc_id=hr_travel_policy | Travel and Expense Policy > Allowance Summary\n| Expense | Limit | Approval needed |\n|---|---|---|\n| Meals | $75 per day | None |\n| Hotel (standard city) | $250 per night | None |\n| Hotel (high-cost city) | $350 per night | None |\n| Business class flight | 6+ hour flights only | Vice President |\n| Ground transport | Actual cost | Receipts required |\n\n[3] doc_id=fin_corporate_card | Corporate Card Policy > Limits\nThe standard corporate card limit is $5,000 per month. Higher limits require approval from the finance director.\n\n[4] doc_id=hr_travel_policy | Travel and Expense Policy > Purpose\nThis policy explains what Helix Data Corp pays for when employees and interns travel on company business. It applies to all business trips, domestic and international.\n\n[5] doc_id=hr_travel_policy | Travel and Expense Policy > Receipts and Claims\nSubmit receipts within 30 days of the trip ending. Claims submitted after 60 days are not reimbursed.\n\nQuestion: What is the daily meal limit when travelling?\nAnswer (cite every sentence):"
+      }
+    ],
+    "raw_model_output": "Expense: Meals; Limit: $75 per day; Approval needed: None [2].",
+    "answer": "Expense: Meals; Limit: $75 per day; Approval needed: None [1].",
+    "citations": [
+      {
+        "ref": 1,
+        "doc_id": "hr_travel_policy",
+        "chunk_id": "hr_travel_policy:5"
+      }
+    ],
+    "grounded": true,
+    "latency_ms": {
+      "embed_query_ms": 33.93,
+      "semantic_search_ms": 16.38,
+      "keyword_search_ms": 16.0,
+      "fusion_ms": 0.06,
+      "evidence_gate_ms": 3.67,
+      "generation_ms": 2.51,
+      "total_ms": 72.73
+    }
+  }
+}

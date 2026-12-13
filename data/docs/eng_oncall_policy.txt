@@ -1,0 +1,17 @@
+On-call Policy
+==============
+
+Rotation
+--------
+
+On-call rotations last one week, from Monday 10:00 to the following Monday 10:00 local time.
+
+Response Time
+-------------
+
+The on-call engineer must acknowledge a page within 15 minutes.
+
+Compensation
+------------
+
+Engineers receive an on-call stipend of $400 for each week they are on call, plus one day off after any week with a night-time page.

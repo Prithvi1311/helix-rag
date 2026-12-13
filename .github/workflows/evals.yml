@@ -1,0 +1,75 @@
+name: RAG evals
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  # Gating job: deterministic, no secrets, no model downloads.
+  # Fails the build if any metric drops below evals/thresholds.json
+  # or if a single permission leak is detected.
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EMBED_BACKEND: lsa
+      LLM_BACKEND: extractive
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Ingest documents
+        run: python rag_pipeline.py ingest
+      - name: Unit tests
+        run: python -m pytest -q tests
+      - name: Run eval suite (gating)
+        run: python evals/run_evals.py --ci
+      - name: Held-out questions (report only)
+        if: always()
+        run: python evals/run_evals.py --questions evals/eval_questions_holdout.json --out-prefix holdout_ --no-sweep || true
+      - name: Job summary
+        if: always()
+        run: |
+          echo "## Gating eval set" >> $GITHUB_STEP_SUMMARY
+          cat evals/results/metrics.md >> $GITHUB_STEP_SUMMARY || true
+          echo "## Held-out set (not gating)" >> $GITHUB_STEP_SUMMARY
+          cat evals/results/holdout_metrics.md >> $GITHUB_STEP_SUMMARY || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: |
+            evals/results/
+            traces/
+
+  # Informational job: neural embeddings + (if the secret exists) a real LLM.
+  # Does not block merges, because LLM output is not deterministic.
+  evals-llm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    env:
+      EMBED_BACKEND: st
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      LLM_MODEL: openai/gpt-4o-mini
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements-models.txt
+      - run: python rag_pipeline.py ingest
+      - name: Run eval suite (MiniLM embeddings, LLM if key is set)
+        run: python evals/run_evals.py --ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results-llm
+          path: evals/results/

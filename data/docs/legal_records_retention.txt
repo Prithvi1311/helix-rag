@@ -1,0 +1,12 @@
+Records Retention Schedule
+==========================
+
+Retention Periods
+-----------------
+
+Financial records, including invoices and ledgers, are kept for 7 years. Employee HR files are kept for 6 years after the employee leaves. Business email is kept for 3 years unless it is under legal hold.
+
+Legal Hold
+----------
+
+When Legal issues a legal hold, the affected records must not be deleted until Legal releases the hold, even if the retention period has passed.

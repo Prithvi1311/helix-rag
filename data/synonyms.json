@@ -1,0 +1,21 @@
+{
+  "_comment": "Query-expansion synonyms used by the evidence gate and the extractive generator. Words are stemmed at load time. Keep this list small and generic.",
+  "groups": [
+    ["acquire", "acquisition", "buy", "purchase"],
+    ["minimum", "least"],
+    ["maximum", "most", "cap", "limit", "up to"],
+    ["length", "long", "characters"],
+    ["annual", "year", "yearly", "every year"],
+    ["monthly", "month"],
+    ["daily", "day"],
+    ["weekly", "week"],
+    ["pay", "paid", "cost", "price", "spend"],
+    ["salary", "pay range", "band"],
+    ["approve", "approver", "approval"],
+    ["start", "begin", "from"],
+    ["replace", "refresh"],
+    ["trip", "travel", "travelling"],
+    ["quickly", "within", "fast"],
+    ["food", "meal"]
+  ]
+}
