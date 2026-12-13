@@ -33,7 +33,7 @@ REFUSAL = "I don't have enough information to answer that."
 TRACE_DIR = Path(os.getenv("TRACE_DIR", ROOT / "traces"))
 
 # Evidence gate settings
-GATE_MIN_COVERAGE = 0.05        # idf-weighted share of question terms found in one chunk
+GATE_MIN_COVERAGE = 0.5        # idf-weighted share of question terms found in one chunk
 UNIT_WEIGHT = 0.6              # sentence vs whole-chunk coverage in the answer score
 OOV_WEIGHT = 2.0               # weight multiplier for question terms unseen in the role's corpus
 STRICT_IDENTIFIERS = True      # terms with digits (q3, 2027, l3) must match exactly - see notebook, "failure"
