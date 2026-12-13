@@ -4,7 +4,7 @@ Configuration for every number on this page: structure-aware chunking, hybrid se
 K = 5, offline LSA embeddings (`lsa-tfidf-svd-64`) and the deterministic extractive generator. This is the setup
 CI gates on. Regenerate with `python evals/run_evals.py` (raw output in `evals/results/`).
 
-## Main table
+## Main table (offline LSA embeddings, the CI configuration)
 
 | Metric | Gating set (48 q) | Held-out set (15 q) | CI threshold |
 |---|---|---|---|
@@ -18,7 +18,38 @@ CI gates on. Regenerate with `python evals/run_evals.py` (raw output in `evals/r
 | Permission leak rate | **0** (0 leaks in 33,252 checks) | **0** | must be 0 |
 | Latency p50 / p95, end to end | 7.7 ms / 27.0 ms | 13.4 ms / 53.6 ms | p95 <= 1,500 ms |
 
-## Latency per stage (gating set)
+## Same suite with real neural embeddings (all-MiniLM-L6-v2)
+
+Run on my laptop (Windows, CPU) with `sentence-transformers/all-MiniLM-L6-v2`, same chunking, hybrid search,
+K = 5 and the extractive generator. Every threshold passes, so the results don't depend on the offline embeddings.
+
+| Metric | Gating set (48 q) | Held-out set (15 q) | CI threshold |
+|---|---|---|---|
+| Recall@5 | 1.000 | 1.000 | >= 0.90 |
+| MRR | 0.983 | 1.000 | >= 0.80 |
+| Answer correctness, all questions | 1.000 | 0.867 | >= 0.85 |
+| ... answerable questions only | 1.000 (30/30) | 0.818 (9/11) | |
+| ... refusals (permission traps + unanswerable) | 1.000 (18/18) | 1.000 (4/4) | >= 0.95 |
+| Citation accuracy | 1.000 | 1.000 | >= 0.85 |
+| Faithfulness | 1.000 | 1.000 | >= 0.90 |
+| Permission leak rate | **0** (0 leaks in 33,252 checks) | **0** | must be 0 |
+| Latency p50 / p95, end to end | 18.9 ms / 51.6 ms | 23.4 ms / 81.1 ms | p95 <= 1,500 ms |
+
+| Stage (gating set, MiniLM) | p50 ms | p95 ms |
+|---|---|---|
+| embed query | 8.30 | 9.35 |
+| semantic search | 2.56 | 2.72 |
+| keyword search | 0.27 | 33.44 |
+| fusion | 0.04 | 0.05 |
+| evidence gate | 4.18 | 6.71 |
+| generation | 4.22 | 6.77 |
+| **total** | **18.92** | **51.64** |
+
+The held-out misses are the same two questions with both embedding models (h01 needs reasoning, h07 picks the
+wrong NDA sentence), so they are generator limitations, not retrieval failures. MiniLM makes the query embedding
+step about 6x slower than LSA (8.3 ms vs 1.4 ms), still negligible next to an LLM call.
+
+## Latency per stage (gating set, offline LSA)
 
 | Stage | p50 ms | p95 ms |
 |---|---|---|
@@ -54,8 +85,8 @@ CI gates on. Regenerate with `python evals/run_evals.py` (raw output in `evals/r
   add claims; the same check then catches unsupported numbers and words.
 * **Latency is milliseconds because no LLM is called.** With an LLM via OpenRouter, generation typically adds
   0.5 to 2 s; that is why the p95 threshold for the `openrouter` backend is 10 s.
-* **Embeddings:** these numbers use offline LSA embeddings because the build environment could not download
-  models. Run the notebook in Colab with `EMBED_BACKEND=st` to get the `all-MiniLM-L6-v2` numbers.
+* **Embeddings:** the main table uses offline LSA embeddings, which CI uses because it needs no model download.
+  The MiniLM table above shows the same suite with a real embedding model.
 
 ## Comparison experiments (from `notebooks/experiments.ipynb`, 41 answerable questions)
 
